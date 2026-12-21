@@ -57,6 +57,14 @@ enum SharedState {
         save(appearance, to: "appearance.json")
     }
 
+    static var festivalPreferences: FestivalPreferences {
+        load(FestivalPreferences.self, from: "festival-preferences.json") ?? FestivalPreferences()
+    }
+
+    static func saveFestivalPreferences(_ preferences: FestivalPreferences) {
+        save(preferences, to: "festival-preferences.json")
+    }
+
     static var widgetSelection: CalendarDay? {
         guard let key = load(String.self, from: "widget-date.json"),
               let day = CalendarDay(key), day.isSupported else { return nil }

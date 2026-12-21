@@ -7,6 +7,7 @@ struct MonthEntry: TimelineEntry {
     let today: CalendarDay
     let selection: CalendarDay
     let appearance: Appearance
+    let festivalPreferences: FestivalPreferences
     let dots: [String: [ScheduleColor]]
     let holidaySchedules: MainlandHolidays.DownloadedSchedules
 }
@@ -16,6 +17,7 @@ struct MonthTimeline: TimelineProvider {
         let day = CalendarDay.today
         return MonthEntry(
             date: .now, today: day, selection: day, appearance: Appearance(),
+            festivalPreferences: FestivalPreferences(),
             dots: [:], holidaySchedules: [:]
         )
     }
@@ -37,6 +39,7 @@ struct MonthTimeline: TimelineProvider {
             today: today,
             selection: SharedState.widgetSelection ?? today,
             appearance: SharedState.appearance,
+            festivalPreferences: SharedState.festivalPreferences,
             dots: SharedState.eventDots,
             holidaySchedules: SharedState.holidaySchedules
         )
@@ -77,6 +80,7 @@ struct WidgetMonthView: View {
                     let cell = CalendarCell(
                         date: date, selected: entry.selection, today: entry.today,
                         dots: entry.dots[date.id, default: []], holidaySchedules: entry.holidaySchedules,
+                        festivalPreferences: entry.festivalPreferences,
                         palette: palette, compact: true
                     )
                     if date.isSupported {

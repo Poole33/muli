@@ -7,7 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E748001E005F467EAED65C07 /* ScheduledReminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = E748001E005F467EAED65C06 /* ScheduledReminders.swift */; };
+		E748001E005F467EAED65C04 /* MenuBarDateFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = E748001E005F467EAED65C03 /* MenuBarDateFormat.swift */; };
+		E748001E005F467EAED65C02 /* MenuBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E748001E005F467EAED65C01 /* MenuBarController.swift */; };
 		BD67F6BF0B6F47FF802A1A55 /* HolidayUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD67F6BF0B6F47FF802A1A56 /* HolidayUpdates.swift */; };
+		F3C641B196E44BF1B883DC52 /* FestivalCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C641B196E44BF1B883DC51 /* FestivalCalendars.swift */; };
+		F3C641B196E44BF1B883DC53 /* FestivalCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C641B196E44BF1B883DC51 /* FestivalCalendars.swift */; };
 		0EDF44DD006B92E6F491850A /* MuliWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 352243AE9EE39B3EAF5F2642 /* MuliWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		11EADE43BB0CCFC9B56FDC93 /* CalendarDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26EA96F3E6BA992F7ACE676B /* CalendarDay.swift */; };
 		1400846444F5DD1286417AAA /* SystemCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 192733A40FB26AF20DF6DE1D /* SystemCalendar.swift */; };
@@ -59,6 +64,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E748001E005F467EAED65C06 /* ScheduledReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduledReminders.swift; sourceTree = "<group>"; };
+		E748001E005F467EAED65C05 /* App-Mac-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "App-Mac-Info.plist"; sourceTree = "<group>"; };
+		E748001E005F467EAED65C03 /* MenuBarDateFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarDateFormat.swift; sourceTree = "<group>"; };
+		E748001E005F467EAED65C01 /* MenuBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarController.swift; sourceTree = "<group>"; };
 		BD67F6BF0B6F47FF802A1A56 /* HolidayUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolidayUpdates.swift; sourceTree = "<group>"; };
 		1457118099BD8D54EE289942 /* CalendarScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarScreen.swift; sourceTree = "<group>"; };
 		192733A40FB26AF20DF6DE1D /* SystemCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemCalendar.swift; sourceTree = "<group>"; };
@@ -69,6 +78,7 @@
 		352243AE9EE39B3EAF5F2642 /* MuliWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MuliWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		38F741E6A5299CAC691E4C3E /* CalendarViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarViews.swift; sourceTree = "<group>"; };
 		3D48003657A92E78D4F8FCFD /* ChineseCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChineseCalendar.swift; sourceTree = "<group>"; };
+		F3C641B196E44BF1B883DC51 /* FestivalCalendars.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FestivalCalendars.swift; sourceTree = "<group>"; };
 		4D7560F05FD2A9929C8E2F5C /* SettingsSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSheet.swift; sourceTree = "<group>"; };
 		4DC10A22BC1E906D44A3AF26 /* AgendaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgendaView.swift; sourceTree = "<group>"; };
 		4F5D14F595097794D5312B47 /* Widget-macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widget-macOS.entitlements"; sourceTree = "<group>"; };
@@ -120,8 +130,11 @@
 				1457118099BD8D54EE289942 /* CalendarScreen.swift */,
 				264D61853732A667C726FE91 /* DateJumpSheet.swift */,
 				BD67F6BF0B6F47FF802A1A56 /* HolidayUpdates.swift */,
+				E748001E005F467EAED65C01 /* MenuBarController.swift */,
+				E748001E005F467EAED65C03 /* MenuBarDateFormat.swift */,
 				5DFEE54C053C44A3C403B2D7 /* MuliApp.swift */,
 				4D7560F05FD2A9929C8E2F5C /* SettingsSheet.swift */,
+				E748001E005F467EAED65C06 /* ScheduledReminders.swift */,
 				192733A40FB26AF20DF6DE1D /* SystemCalendar.swift */,
 				D6B1372D7C3A9101E9A5DFDF /* Assets.xcassets */,
 			);
@@ -144,6 +157,7 @@
 			isa = PBXGroup;
 			children = (
 				77DA77BF2C0E42FB94995449 /* App-Info.plist */,
+				E748001E005F467EAED65C05 /* App-Mac-Info.plist */,
 				DB7D0EA01A9A00F59C57BC53 /* App-iOS.entitlements */,
 				A7B7085595238A1C88F7653D /* App-macOS.entitlements */,
 				C4FAC144E25B146AA1D3B196 /* PrivacyInfo.xcprivacy */,
@@ -160,6 +174,7 @@
 				26EA96F3E6BA992F7ACE676B /* CalendarDay.swift */,
 				38F741E6A5299CAC691E4C3E /* CalendarViews.swift */,
 				3D48003657A92E78D4F8FCFD /* ChineseCalendar.swift */,
+				F3C641B196E44BF1B883DC51 /* FestivalCalendars.swift */,
 				A9E2545D296CDF04328694C0 /* MainlandHolidays.swift */,
 				6293BB5960EE26E92A191C68 /* MoveMonthIntent.swift */,
 				6E39AD17EDF4FECF454A12DF /* SharedState.swift */,
@@ -280,6 +295,7 @@
 				54CD293A77C51BBB0D4CF12D /* CalendarDay.swift in Sources */,
 				913A1F52D6238CFED446E9C9 /* CalendarViews.swift in Sources */,
 				C2F49FFEFFF6FEE43BB172CD /* ChineseCalendar.swift in Sources */,
+				F3C641B196E44BF1B883DC52 /* FestivalCalendars.swift in Sources */,
 				32DE6812BC4B80BBBE7675C0 /* MainlandHolidays.swift in Sources */,
 				6E6614CF0007E516D8E1D46E /* MoveMonthIntent.swift in Sources */,
 				57D1C5FD1837A44634194FC9 /* SharedState.swift in Sources */,
@@ -288,8 +304,11 @@
 				1E711B9F00F6634D88F194B0 /* CalendarScreen.swift in Sources */,
 				C65286CCB8BFA42E31E03511 /* DateJumpSheet.swift in Sources */,
 				BD67F6BF0B6F47FF802A1A55 /* HolidayUpdates.swift in Sources */,
+				E748001E005F467EAED65C02 /* MenuBarController.swift in Sources */,
+				E748001E005F467EAED65C04 /* MenuBarDateFormat.swift in Sources */,
 				3C880451CDFB1DD03BDDFF4F /* MuliApp.swift in Sources */,
 				3492F7A19FD38B43A7B845E0 /* SettingsSheet.swift in Sources */,
+				E748001E005F467EAED65C07 /* ScheduledReminders.swift in Sources */,
 				1400846444F5DD1286417AAA /* SystemCalendar.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -301,6 +320,7 @@
 				11EADE43BB0CCFC9B56FDC93 /* CalendarDay.swift in Sources */,
 				935F50143FA482C4B43ABB86 /* CalendarViews.swift in Sources */,
 				5750C5B6507C0A6D094F5863 /* ChineseCalendar.swift in Sources */,
+				F3C641B196E44BF1B883DC53 /* FestivalCalendars.swift in Sources */,
 				24B64517CDC85D753ACEFF94 /* MainlandHolidays.swift in Sources */,
 				C4E008D2C7C6788014513FAB /* MoveMonthIntent.swift in Sources */,
 				CFF21BD6E575A161D712F243 /* SharedState.swift in Sources */,
@@ -356,6 +376,7 @@
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Configuration/App-Info.plist";
+				"INFOPLIST_FILE[sdk=macosx*]" = "Configuration/App-Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -508,6 +529,7 @@
 				"ENABLE_HARDENED_RUNTIME[sdk=macosx*]" = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "Configuration/App-Info.plist";
+				"INFOPLIST_FILE[sdk=macosx*]" = "Configuration/App-Mac-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

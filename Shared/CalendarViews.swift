@@ -1,11 +1,18 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+#endif
 
 struct CalendarPalette {
     let appearance: Appearance
     let scheme: ColorScheme
+    var usesSystemAppearance = false
 
     var paper: Color {
-        switch appearance.paper {
+        #if os(macOS)
+        if usesSystemAppearance { return Color(nsColor: .windowBackgroundColor) }
+        #endif
+        return switch appearance.paper {
         case .white: color(0xffffff, 0x1d2620)
         case .mist: color(0xf5f8f6, 0x1e2823)
         case .ivory: color(0xfdfaf2, 0x29251e)
@@ -13,7 +20,8 @@ struct CalendarPalette {
     }
 
     var panel: Color {
-        switch appearance.paper {
+        if usesSystemAppearance { return .primary.opacity(0.045) }
+        return switch appearance.paper {
         case .white: color(0xf3f7f3, 0x222e25)
         case .mist: color(0xeaf2ed, 0x26342b)
         case .ivory: color(0xf4f0e5, 0x302b22)
@@ -28,15 +36,15 @@ struct CalendarPalette {
         }
     }
 
-    var ink: Color { color(0x202a22, 0xe9efe7) }
-    var secondary: Color { color(0x536459, 0xa8b8ac) }
-    var divider: Color { color(0xdce7dd, 0x3b4b3f) }
+    var ink: Color { usesSystemAppearance ? .primary : color(0x202a22, 0xe9efe7) }
+    var secondary: Color { usesSystemAppearance ? .secondary : color(0x536459, 0xa8b8ac) }
+    var divider: Color { usesSystemAppearance ? .primary.opacity(0.12) : color(0xdce7dd, 0x3b4b3f) }
     var onAccent: Color { color(0xffffff, 0x17261b) }
-    var holiday: Color { color(0x97483e, 0xf1a79a) }
-    var holidayFill: Color { color(0xf9e9e6, 0x4a302b) }
-    var work: Color { color(0x625235, 0xe1cda3) }
-    var workFill: Color { color(0xf0eadc, 0x3e3829) }
-    var solarTerm: Color { color(0x3d6a54, 0x8ac4a7) }
+    var holiday: Color { usesSystemAppearance ? .red : color(0x97483e, 0xf1a79a) }
+    var holidayFill: Color { usesSystemAppearance ? .red.opacity(0.12) : color(0xf9e9e6, 0x4a302b) }
+    var work: Color { usesSystemAppearance ? .secondary : color(0x625235, 0xe1cda3) }
+    var workFill: Color { usesSystemAppearance ? .primary.opacity(0.08) : color(0xf0eadc, 0x3e3829) }
+    var solarTerm: Color { usesSystemAppearance ? accent : color(0x3d6a54, 0x8ac4a7) }
 
     private func color(_ light: UInt32, _ dark: UInt32) -> Color {
         let value = scheme == .dark ? dark : light
@@ -136,7 +144,7 @@ struct MonthGrid<Cell: View>: View {
             }
             .frame(height: MonthGridMetrics.weekdayHeight)
             .accessibilityHidden(true)
-            ForEach(0..<MonthGridMetrics.rows) { row in
+            ForEach(0..<MonthGridMetrics.rows, id: \.self) { row in
                 HStack(spacing: 0) {
                     ForEach(dates[(row * 7)..<((row + 1) * 7)]) { date in
                         cell(date)
@@ -155,6 +163,7 @@ struct CalendarCell: View {
     let today: CalendarDay
     let dots: [ScheduleColor]
     let holidaySchedules: MainlandHolidays.DownloadedSchedules
+    let festivalPreferences: FestivalPreferences
     let palette: CalendarPalette
     let compact: Bool
 
@@ -162,7 +171,7 @@ struct CalendarCell: View {
     private var isInMonth: Bool { date.month == selected.month && date.year == selected.year }
 
     var body: some View {
-        let info = DayInformation(date, holidaySchedules: holidaySchedules)
+        let info = DayInformation(date, holidaySchedules: holidaySchedules, festivalPreferences: festivalPreferences)
         VStack(spacing: 0) {
             Text(date.day, format: .number)
                 .font(.system(size: compact ? 14 : 17, weight: .semibold))
@@ -215,7 +224,7 @@ struct CalendarCell: View {
     private func captionColor(_ info: DayInformation) -> Color {
         if isSelected { return palette.onAccent }
         if !isInMonth { return palette.secondary.opacity(0.68) }
-        if info.festival != nil { return palette.holiday }
+        if !info.festivals.isEmpty { return palette.holiday }
         return info.solarTerm == nil ? palette.secondary : palette.solarTerm
     }
 
@@ -231,7 +240,7 @@ struct CalendarCell: View {
 
     private func accessibilityLabel(_ info: DayInformation) -> String {
         let dateParts = [date.accessibleDate, info.lunar.detail, date == today ? "今天" : nil]
-        let tags = [info.festival, info.solarTerm, info.holiday?.detail, dots.isEmpty ? nil : "有日程"]
-        return (dateParts + tags).compactMap { $0 }.joined(separator: "，")
+        let tags = [info.holiday?.detail, dots.isEmpty ? nil : "有日程"]
+        return (dateParts.compactMap { $0 } + info.detailLabels + tags.compactMap { $0 }).joined(separator: "，")
     }
 }

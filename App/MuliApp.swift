@@ -3,20 +3,28 @@ import SwiftUI
 // The property wrapper also builds with the standalone Swift command-line tools.
 typealias ViewState<Value> = SwiftUI.State<Value>
 
+#if os(macOS)
+import AppKit
+
 @main
-struct MuliApp: App {
-    var body: some Scene {
-        #if os(macOS)
-        Window("木历", id: "calendar") {
-            CalendarScreen()
-                .frame(minWidth: 340, minHeight: 420)
-        }
-        .defaultSize(width: 440, height: 580)
-        .windowResizability(.contentMinSize)
-        #else
-        WindowGroup {
-            CalendarScreen()
-        }
-        #endif
+struct MuliApp {
+    @MainActor static func main() {
+        let application = NSApplication.shared
+        let delegate = MenuBarController()
+        application.delegate = delegate
+        application.setActivationPolicy(.accessory)
+        withExtendedLifetime(delegate) { application.run() }
     }
 }
+#else
+@main
+struct MuliApp: App {
+    @ViewState private var session = CalendarSession()
+
+    var body: some Scene {
+        WindowGroup {
+            CalendarScreen(session: session)
+        }
+    }
+}
+#endif

@@ -38,41 +38,56 @@ struct LunarDate {
 
 struct DayInformation {
     let lunar: LunarDate
-    let festival: String?
+    let festivals: [String]
     let solarTerm: String?
     let holiday: MainlandHolidays.Mark?
 
-    init(_ date: CalendarDay, holidaySchedules: MainlandHolidays.DownloadedSchedules = [:]) {
+    init(_ date: CalendarDay, holidaySchedules: MainlandHolidays.DownloadedSchedules = [:],
+         festivalPreferences: FestivalPreferences = FestivalPreferences()) {
         lunar = LunarDate(date)
         solarTerm = SolarTerms.name(on: date)
-        festival = Self.festival(on: date, lunar: lunar, solarTerm: solarTerm)
+        var names = Self.traditionalFestivals(on: date, lunar: lunar, solarTerm: solarTerm)
+        if festivalPreferences.chineseObservances, let name = FestivalCalendars.chineseObservance(on: date) {
+            names.append(name)
+        }
+        if festivalPreferences.internationalFestivals {
+            names.append(contentsOf: FestivalCalendars.internationalFestivals(on: date))
+        }
+        festivals = names
         holiday = MainlandHolidays.mark(on: date, using: holidaySchedules)
     }
 
-    var caption: String { festival ?? solarTerm ?? (lunar.day == 1 ? lunar.monthName : lunar.dayName) }
+    var caption: String { festivals.first ?? solarTerm ?? (lunar.day == 1 ? lunar.monthName : lunar.dayName) }
 
-    private static func festival(on date: CalendarDay, lunar: LunarDate, solarTerm: String?) -> String? {
+    var detailLabels: [String] {
+        guard let solarTerm, !(solarTerm == "清明" && festivals.contains("清明节")) else { return festivals }
+        return festivals + [solarTerm]
+    }
+
+    private static func traditionalFestivals(on date: CalendarDay, lunar: LunarDate, solarTerm: String?) -> [String] {
+        var names: [String] = []
         switch (date.month, date.day) {
-        case (1, 1): return "元旦"
-        case (5, 1): return "劳动节"
-        case (10, 1): return "国庆节"
+        case (1, 1): names.append("元旦")
+        case (5, 1): names.append("劳动节")
+        case (10, 1): names.append("国庆节")
         default: break
         }
-        if solarTerm == "清明" { return "清明节" }
-        if lunar.isLeapMonth { return nil }
+        if solarTerm == "清明" { names.append("清明节") }
+        if lunar.isLeapMonth { return names }
         switch (lunar.month, lunar.day) {
-        case (1, 1): return "春节"
-        case (1, 15): return "元宵节"
-        case (5, 5): return "端午节"
-        case (7, 7): return "七夕"
-        case (7, 15): return "中元节"
-        case (8, 15): return "中秋节"
-        case (9, 9): return "重阳节"
-        case (12, 8): return "腊八节"
+        case (1, 1): names.append("春节")
+        case (1, 15): names.append("元宵节")
+        case (5, 5): names.append("端午节")
+        case (7, 7): names.append("七夕")
+        case (7, 15): names.append("中元节")
+        case (8, 15): names.append("中秋节")
+        case (9, 9): names.append("重阳节")
+        case (12, 8): names.append("腊八节")
         case (12, 29), (12, 30):
             let next = LunarDate(date.addingDays(1))
-            return next.month == 1 && next.day == 1 && !next.isLeapMonth ? "除夕" : nil
-        default: return nil
+            if next.month == 1 && next.day == 1 && !next.isLeapMonth { names.append("除夕") }
+        default: break
         }
+        return names
     }
 }
