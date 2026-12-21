@@ -84,7 +84,8 @@ enum SharedState {
     }
 
     static var holidaySchedules: MainlandHolidays.DownloadedSchedules {
-        load(MainlandHolidays.DownloadedSchedules.self, from: "holiday-schedules.json") ?? [:]
+        let schedules = load(MainlandHolidays.DownloadedSchedules.self, from: "holiday-schedules.json") ?? [:]
+        return schedules.filter { MainlandHolidays.isComplete($0.value.days, for: $0.key) }
     }
 
     static func saveHolidaySchedules(_ schedules: MainlandHolidays.DownloadedSchedules) {

@@ -229,7 +229,7 @@ struct CalendarCell: View {
     }
 
     private func holidayBadge(_ mark: MainlandHolidays.Mark) -> some View {
-        let isRest = mark.badge == "休"
+        let isRest = mark.isRest
         return Text(mark.badge)
             .font(.system(size: compact ? 7 : 8, weight: .semibold))
             .foregroundStyle(isRest ? palette.holiday : palette.work)

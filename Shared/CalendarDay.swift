@@ -72,9 +72,18 @@ struct CalendarDay: Hashable, Comparable, Sendable, Identifiable {
         return Self(calendar.date(byAdding: .month, value: count, to: chinaNoon)!, in: calendar)
     }
 
-    func monthGrid() -> [Self] {
+    private var monthGridStart: Self {
         let first = monthStart
-        let monday = first.addingDays(-((first.weekday + 5) % 7))
+        return first.addingDays(-((first.weekday + 5) % 7))
+    }
+
+    var monthGridRange: ClosedRange<Self> {
+        let monday = monthGridStart
+        return monday...monday.addingDays(41)
+    }
+
+    func monthGrid() -> [Self] {
+        let monday = monthGridStart
         return (0..<42).map { monday.addingDays($0) }
     }
 

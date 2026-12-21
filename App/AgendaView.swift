@@ -62,7 +62,7 @@ struct AgendaView: View {
             dateHeading(for: info)
             agendaHeading
             if compact {
-                compactAgenda
+                agenda
             } else {
                 ScrollView(.vertical) { agenda }
                     .scrollIndicators(.automatic)
@@ -117,29 +117,27 @@ struct AgendaView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var compactAgenda: some View {
-        let events = calendar.events(on: date)
-        return VStack(alignment: .leading, spacing: 8) {
-            permissionControls
-            if events.count > Self.maxVisibleEvents {
-                ScrollView(.vertical) { eventRows(events) }
-                    .scrollIndicators(.automatic)
-                    .frame(height: Self.compactRowHeight * CGFloat(Self.maxVisibleEvents) + CGFloat(Self.maxVisibleEvents - 1))
-            } else if !events.isEmpty {
-                eventRows(events)
-            } else {
-                emptyState
-            }
-        }
-    }
     #endif
 
     private var agenda: some View {
         let events = calendar.events(on: date)
         return VStack(alignment: .leading, spacing: 8) {
             permissionControls
-            if !events.isEmpty { eventRows(events) }
-            else { emptyState }
+            if events.isEmpty {
+                emptyState
+            } else {
+                #if os(macOS)
+                if compact && events.count > Self.maxVisibleEvents {
+                    ScrollView(.vertical) { eventRows(events) }
+                        .scrollIndicators(.automatic)
+                        .frame(height: Self.compactRowHeight * CGFloat(Self.maxVisibleEvents) + CGFloat(Self.maxVisibleEvents - 1))
+                } else {
+                    eventRows(events)
+                }
+                #else
+                eventRows(events)
+                #endif
+            }
         }
     }
 

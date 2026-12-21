@@ -116,7 +116,7 @@ private struct MenuBarSettingsSection: View {
                 .font(.system(.body, design: .monospaced))
             LabeledContent("预览") {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    Text(MenuBarDateFormat(preferences.format).string(from: context.date))
+                    Text(preferences.dateFormat.string(from: context.date))
                         .monospacedDigit()
                         .textSelection(.enabled)
                 }

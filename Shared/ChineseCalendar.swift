@@ -23,15 +23,46 @@ struct LunarDate {
 
     init(_ date: CalendarDay) {
         let parts = Self.calendar.dateComponents([.year, .month, .day], from: date.start(in: CalendarDay.civilCalendar) + 43_200)
-        month = parts.month!
-        day = parts.day!
-        isLeapMonth = parts.isLeapMonth == true
-        let cycle = parts.year! - 1
-        yearName = "\(Self.stems[cycle % 10])\(Self.branches[cycle % 12])年"
+        if let correction = Self.correctedMonthAndDay(on: date) {
+            month = correction.month
+            day = correction.day
+            isLeapMonth = false
+        } else {
+            month = parts.month ?? 0
+            day = parts.day ?? 0
+            isLeapMonth = parts.isLeapMonth == true
+        }
+        let cycle = (parts.year ?? 0) - 1
+        if (0..<60).contains(cycle) {
+            yearName = "\(Self.stems[cycle % 10])\(Self.branches[cycle % 12])年"
+        } else {
+            yearName = "未知年"
+        }
     }
 
-    var monthName: String { (isLeapMonth ? "闰" : "") + Self.months[month - 1] }
-    var dayName: String { Self.days[day - 1] }
+    // Foundation may return day 0 and shift the rest of these lunar months by a day.
+    // Use the Hong Kong Observatory conversion tables for both months.
+    // https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2057e.pdf
+    // https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2097e.pdf
+    private static func correctedMonthAndDay(on date: CalendarDay) -> (month: Int, day: Int)? {
+        switch (date.year, date.month, date.day) {
+        case (2057, 9, 28...30): (9, date.day - 27)
+        case (2057, 10, 1...27): (9, date.day + 3)
+        case (2097, 8, 7...31): (7, date.day - 6)
+        case (2097, 9, 1...5): (7, date.day + 25)
+        default: nil
+        }
+    }
+
+    var monthName: String {
+        guard (1...12).contains(month) else { return "未知月" }
+        return (isLeapMonth ? "闰" : "") + Self.months[month - 1]
+    }
+
+    var dayName: String {
+        guard (1...30).contains(day) else { return "未知日" }
+        return Self.days[day - 1]
+    }
     var header: String { "\(yearName) · \(monthName)" }
     var detail: String { "\(header)\(dayName)" }
 }

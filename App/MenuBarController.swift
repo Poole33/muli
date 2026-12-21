@@ -9,15 +9,23 @@ import SwiftUI
 final class MenuBarPreferences {
     private static let formatKey = "menuBarDateFormat"
 
-    var format = UserDefaults.standard.string(forKey: formatKey) ?? MenuBarDateFormat.defaultPattern {
+    var format: String {
         didSet {
+            dateFormat = MenuBarDateFormat(format)
             UserDefaults.standard.set(format, forKey: Self.formatKey)
             onFormatChange?()
         }
     }
+    private(set) var dateFormat: MenuBarDateFormat
     private(set) var loginStatus = SMAppService.mainApp.status
     private(set) var loginError: String?
     var onFormatChange: (() -> Void)?
+
+    init() {
+        let pattern = UserDefaults.standard.string(forKey: Self.formatKey) ?? MenuBarDateFormat.defaultPattern
+        format = pattern
+        dateFormat = MenuBarDateFormat(pattern)
+    }
 
     var launchesAtLogin: Bool { loginStatus == .enabled || loginStatus == .requiresApproval }
 
@@ -87,7 +95,7 @@ final class MenuBarController: NSObject, NSApplicationDelegate {
         updateClock()
         holidayTask = Task { await session.refreshHolidays() }
 
-        observe(.EKEventStoreChanged) { $0.session.refreshCalendar() }
+        observe(.EKEventStoreChanged) { $0.session.scheduleCalendarRefresh() }
         observe(.NSSystemClockDidChange) { $0.refreshAfterSystemChange() }
         observe(.NSSystemTimeZoneDidChange) { $0.refreshAfterSystemChange() }
         observe(NSWorkspace.didWakeNotification, center: NSWorkspace.shared.notificationCenter) {
@@ -164,7 +172,7 @@ final class MenuBarController: NSObject, NSApplicationDelegate {
         clockTimer?.invalidate()
         let now = Date.now
         if CalendarDay(now) != session.today { session.refreshCalendar() }
-        let formatter = MenuBarDateFormat(preferences.format)
+        let formatter = preferences.dateFormat
         let title = formatter.string(from: now)
         statusItem?.button?.title = title
         statusItem?.button?.setAccessibilityLabel("木历，\(title)")

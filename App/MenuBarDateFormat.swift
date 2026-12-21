@@ -31,6 +31,7 @@ struct MenuBarDateFormat {
     }
 
     private let parts: [Part]
+    private let refreshInterval: Calendar.Component
 
     init(_ pattern: String) {
         let input = pattern.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Self.defaultPattern : pattern
@@ -48,6 +49,11 @@ struct MenuBarDateFormat {
             }
         }
         self.parts = parts
+        let intervals = parts.compactMap { part -> Calendar.Component? in
+            if case .token(let token) = part { return token.interval }
+            return nil
+        }
+        refreshInterval = [Calendar.Component.second, .minute, .hour, .day].first { intervals.contains($0) } ?? .day
     }
 
     func string(from date: Date, calendar: Calendar = CalendarDay.gregorian()) -> String {
@@ -79,12 +85,7 @@ struct MenuBarDateFormat {
     }
 
     func nextRefresh(after date: Date, calendar: Calendar = CalendarDay.gregorian()) -> Date {
-        let intervals = parts.compactMap { part -> Calendar.Component? in
-            if case .token(let token) = part { return token.interval }
-            return nil
-        }
-        let interval = [Calendar.Component.second, .minute, .hour, .day].first { intervals.contains($0) } ?? .day
-        return calendar.dateInterval(of: interval, for: date)?.end ?? date.addingTimeInterval(1)
+        calendar.dateInterval(of: refreshInterval, for: date)?.end ?? date.addingTimeInterval(1)
     }
 }
 #endif

@@ -90,12 +90,18 @@ final class SystemCalendar {
         let color: ScheduleColor
     }
 
+    private struct DaySchedule {
+        let events: [AgendaEvent]
+        let dots: [ScheduleColor]
+    }
+
     private let store = EKEventStore()
     private let selectedCalendarsKey = "selectedCalendarIDs"
     private var selectedIDs: Set<String>?
     private var activeIDs: Set<String> = []
     private var eventsByDay: [CalendarDay: [AgendaEvent]] = [:]
     private var remindersByDay: [CalendarDay: [AgendaEvent]] = [:]
+    private var scheduleByDay: [CalendarDay: DaySchedule] = [:]
     private var reminderFetch: Any?
     private var reminderFetchID = UUID()
     private var cachedDays: ClosedRange<CalendarDay>?
@@ -151,16 +157,20 @@ final class SystemCalendar {
         reminderAccess = authorization(for: .reminder)
 
         let local = CalendarDay.gregorian()
-        let cacheFirst = today.monthStart.addingMonths(-3).monthGrid().first!
-        let cacheLast = today.monthStart.addingMonths(3).monthGrid().last!
+        let cacheFirst = today.monthStart.addingMonths(-3).monthGridRange.lowerBound
+        let cacheLast = today.monthStart.addingMonths(3).monthGridRange.upperBound
         let cacheRange = cacheFirst...cacheLast
         cachedDays = cacheRange
         extraMonth = nil
         var ranges = [cacheRange]
-        let visible = date.monthGrid()
-        if visible.first! < cacheFirst || visible.last! > cacheLast {
+        let visible = date.monthGridRange
+        if visible.lowerBound < cacheFirst || visible.upperBound > cacheLast {
             extraMonth = date.monthStart
-            ranges.append(visible.first!...visible.last!)
+            if visible.overlaps(cacheRange) {
+                ranges = [min(cacheFirst, visible.lowerBound)...max(cacheLast, visible.upperBound)]
+            } else {
+                ranges.append(visible)
+            }
         }
 
         refreshEvents(in: ranges, local: local)
@@ -206,6 +216,7 @@ final class SystemCalendar {
             return
         }
 
+        remindersByDay = remindersByDay.filter { day, _ in ranges.contains { $0.contains(day) } }
         isLoadingReminders = true
         let predicate = store.predicateForReminders(in: nil)
         reminderFetch = store.fetchReminders(matching: predicate) { [weak self] reminders in
@@ -222,17 +233,17 @@ final class SystemCalendar {
 
     func showMonth(containing date: CalendarDay, today: CalendarDay) {
         guard let cachedDays, date.monthStart != extraMonth else { return }
-        let grid = date.monthGrid()
-        if !cachedDays.contains(grid.first!) || !cachedDays.contains(grid.last!) {
+        let grid = date.monthGridRange
+        if !cachedDays.contains(grid.lowerBound) || !cachedDays.contains(grid.upperBound) {
             refresh(showing: date, today: today)
         }
     }
 
     func events(on date: CalendarDay) -> [AgendaEvent] {
-        (eventsByDay[date, default: []] + remindersByDay[date, default: []]).sorted(by: AgendaEvent.ordered)
+        scheduleByDay[date]?.events ?? []
     }
 
-    func dots(on date: CalendarDay) -> [ScheduleColor] { colors(for: events(on: date)) }
+    func dots(on date: CalendarDay) -> [ScheduleColor] { scheduleByDay[date]?.dots ?? [] }
 
     func isEnabled(_ source: Source) -> Bool { activeIDs.contains(source.id) }
 
@@ -253,7 +264,7 @@ final class SystemCalendar {
         let rangeStart = first.start(in: local)
         let rangeEnd = last.addingDays(1).start(in: local)
         let predicate = store.predicateForEvents(withStart: rangeStart, end: rangeEnd, calendars: calendars)
-        let events = store.events(matching: predicate).map(AgendaEvent.init).sorted(by: AgendaEvent.ordered)
+        let events = store.events(matching: predicate).map(AgendaEvent.init)
 
         var byDay: [CalendarDay: [AgendaEvent]] = [:]
         for event in events where event.start < rangeEnd && max(event.end, event.start) >= rangeStart {
@@ -269,13 +280,25 @@ final class SystemCalendar {
     }
 
     private func colors(for events: [AgendaEvent]) -> [ScheduleColor] {
-        var seen: Set<ScheduleColor> = []
-        return Array(events.lazy.map(\.color).filter { seen.insert($0).inserted }.prefix(3))
+        var colors: [ScheduleColor] = []
+        for event in events where !colors.contains(event.color) {
+            colors.append(event.color)
+            if colors.count == 3 { break }
+        }
+        return colors
     }
 
     private func publishSchedule() {
         let days = Set(eventsByDay.keys).union(remindersByDay.keys)
-        let dots = Dictionary(uniqueKeysWithValues: days.map { ($0.id, colors(for: events(on: $0))) })
+        var schedules: [CalendarDay: DaySchedule] = [:]
+        var dots: [String: [ScheduleColor]] = [:]
+        for day in days {
+            let events = (eventsByDay[day, default: []] + remindersByDay[day, default: []]).sorted(by: AgendaEvent.ordered)
+            let colors = colors(for: events)
+            schedules[day] = DaySchedule(events: events, dots: colors)
+            dots[day.id] = colors
+        }
+        scheduleByDay = schedules
         guard dots != SharedState.eventDots else { return }
         SharedState.saveEventDots(dots)
         WidgetCenter.shared.reloadTimelines(ofKind: SharedState.widgetKind)

@@ -11,12 +11,15 @@
 		E748001E005F467EAED65C04 /* MenuBarDateFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = E748001E005F467EAED65C03 /* MenuBarDateFormat.swift */; };
 		E748001E005F467EAED65C02 /* MenuBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E748001E005F467EAED65C01 /* MenuBarController.swift */; };
 		BD67F6BF0B6F47FF802A1A55 /* HolidayUpdates.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD67F6BF0B6F47FF802A1A56 /* HolidayUpdates.swift */; };
+		BD67F6BF0B6F47FF802A1A57 /* HolidayFeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD67F6BF0B6F47FF802A1A58 /* HolidayFeed.swift */; };
 		F3C641B196E44BF1B883DC52 /* FestivalCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C641B196E44BF1B883DC51 /* FestivalCalendars.swift */; };
 		F3C641B196E44BF1B883DC53 /* FestivalCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3C641B196E44BF1B883DC51 /* FestivalCalendars.swift */; };
 		0EDF44DD006B92E6F491850A /* MuliWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 352243AE9EE39B3EAF5F2642 /* MuliWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		11EADE43BB0CCFC9B56FDC93 /* CalendarDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26EA96F3E6BA992F7ACE676B /* CalendarDay.swift */; };
 		1400846444F5DD1286417AAA /* SystemCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 192733A40FB26AF20DF6DE1D /* SystemCalendar.swift */; };
 		1E711B9F00F6634D88F194B0 /* CalendarScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1457118099BD8D54EE289942 /* CalendarScreen.swift */; };
+		1E711B9F00F6634D88F194B1 /* CalendarSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1457118099BD8D54EE289943 /* CalendarSession.swift */; };
+		1E711B9F00F6634D88F194B2 /* MonthSwipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1457118099BD8D54EE289944 /* MonthSwipe.swift */; };
 		24B64517CDC85D753ACEFF94 /* MainlandHolidays.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E2545D296CDF04328694C0 /* MainlandHolidays.swift */; };
 		25F3BC7211AB4AEC30A76DCF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C4FAC144E25B146AA1D3B196 /* PrivacyInfo.xcprivacy */; };
 		2962C00E61556988BD04F8E2 /* AgendaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DC10A22BC1E906D44A3AF26 /* AgendaView.swift */; };
@@ -69,7 +72,10 @@
 		E748001E005F467EAED65C03 /* MenuBarDateFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarDateFormat.swift; sourceTree = "<group>"; };
 		E748001E005F467EAED65C01 /* MenuBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarController.swift; sourceTree = "<group>"; };
 		BD67F6BF0B6F47FF802A1A56 /* HolidayUpdates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolidayUpdates.swift; sourceTree = "<group>"; };
+		BD67F6BF0B6F47FF802A1A58 /* HolidayFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HolidayFeed.swift; sourceTree = "<group>"; };
 		1457118099BD8D54EE289942 /* CalendarScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarScreen.swift; sourceTree = "<group>"; };
+		1457118099BD8D54EE289943 /* CalendarSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarSession.swift; sourceTree = "<group>"; };
+		1457118099BD8D54EE289944 /* MonthSwipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthSwipe.swift; sourceTree = "<group>"; };
 		192733A40FB26AF20DF6DE1D /* SystemCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemCalendar.swift; sourceTree = "<group>"; };
 		1C39093FC86C1462C95015DC /* Widget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Widget-Info.plist"; sourceTree = "<group>"; };
 		1DD36302DE1BA54DE426F915 /* Muli.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Muli.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -128,10 +134,13 @@
 			children = (
 				4DC10A22BC1E906D44A3AF26 /* AgendaView.swift */,
 				1457118099BD8D54EE289942 /* CalendarScreen.swift */,
+				1457118099BD8D54EE289943 /* CalendarSession.swift */,
 				264D61853732A667C726FE91 /* DateJumpSheet.swift */,
+				BD67F6BF0B6F47FF802A1A58 /* HolidayFeed.swift */,
 				BD67F6BF0B6F47FF802A1A56 /* HolidayUpdates.swift */,
 				E748001E005F467EAED65C01 /* MenuBarController.swift */,
 				E748001E005F467EAED65C03 /* MenuBarDateFormat.swift */,
+				1457118099BD8D54EE289944 /* MonthSwipe.swift */,
 				5DFEE54C053C44A3C403B2D7 /* MuliApp.swift */,
 				4D7560F05FD2A9929C8E2F5C /* SettingsSheet.swift */,
 				E748001E005F467EAED65C06 /* ScheduledReminders.swift */,
@@ -302,10 +311,13 @@
 				F2C7F4CD12064DF50425F4E3 /* SolarTerms.swift in Sources */,
 				2962C00E61556988BD04F8E2 /* AgendaView.swift in Sources */,
 				1E711B9F00F6634D88F194B0 /* CalendarScreen.swift in Sources */,
+				1E711B9F00F6634D88F194B1 /* CalendarSession.swift in Sources */,
 				C65286CCB8BFA42E31E03511 /* DateJumpSheet.swift in Sources */,
+				BD67F6BF0B6F47FF802A1A57 /* HolidayFeed.swift in Sources */,
 				BD67F6BF0B6F47FF802A1A55 /* HolidayUpdates.swift in Sources */,
 				E748001E005F467EAED65C02 /* MenuBarController.swift in Sources */,
 				E748001E005F467EAED65C04 /* MenuBarDateFormat.swift in Sources */,
+				1E711B9F00F6634D88F194B2 /* MonthSwipe.swift in Sources */,
 				3C880451CDFB1DD03BDDFF4F /* MuliApp.swift in Sources */,
 				3492F7A19FD38B43A7B845E0 /* SettingsSheet.swift in Sources */,
 				E748001E005F467EAED65C07 /* ScheduledReminders.swift in Sources */,

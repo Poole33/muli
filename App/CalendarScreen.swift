@@ -1,90 +1,8 @@
 import EventKit
 import SwiftUI
-import WidgetKit
 #if os(macOS)
 import AppKit
 #endif
-
-@MainActor
-@Observable
-final class CalendarSession {
-    var today = CalendarDay.today
-    private var selection: CalendarDay?
-    var appearance = SharedState.appearance {
-        didSet {
-            guard appearance != oldValue else { return }
-            SharedState.saveAppearance(appearance)
-            WidgetCenter.shared.reloadTimelines(ofKind: SharedState.widgetKind)
-        }
-    }
-    var festivalPreferences = SharedState.festivalPreferences {
-        didSet {
-            guard festivalPreferences != oldValue else { return }
-            SharedState.saveFestivalPreferences(festivalPreferences)
-            WidgetCenter.shared.reloadTimelines(ofKind: SharedState.widgetKind)
-        }
-    }
-    let systemCalendar = SystemCalendar()
-    let holidayUpdates = HolidayUpdates()
-    var sheet: Sheet?
-
-    enum Sheet: Identifiable {
-        case date(CalendarDay, syncWidget: Bool)
-        case settings
-
-        var id: String {
-            switch self {
-            case .date: "date"
-            case .settings: "settings"
-            }
-        }
-    }
-
-    var selected: CalendarDay { selection ?? today }
-
-    func select(_ date: CalendarDay) {
-        guard date.isSupported else { return }
-        let previousMonth = selected.monthStart
-        selection = date == today ? nil : date
-        if selected.monthStart != previousMonth {
-            systemCalendar.showMonth(containing: selected, today: today)
-        }
-    }
-
-    func refreshCalendar() {
-        today = .today
-        systemCalendar.refresh(showing: selected, today: today)
-    }
-
-    func refreshHolidays() async {
-        while !Task.isCancelled {
-            await holidayUpdates.refresh(around: CalendarDay(.now, in: CalendarDay.civilCalendar).year)
-            do {
-                try await Task.sleep(for: .seconds(3_600))
-            } catch {
-                return
-            }
-        }
-    }
-
-    func open(_ url: URL) {
-        guard let route = CalendarRoute(url: url) else { return }
-        today = .today
-        select(route.date)
-        switch route {
-        case .day(let date):
-            sheet = nil
-            updateWidgetSelection(date)
-        case .picker(let date):
-            sheet = .date(date, syncWidget: true)
-        }
-    }
-
-    func updateWidgetSelection(_ date: CalendarDay) {
-        SharedState.saveWidgetSelection(date, today: today)
-        WidgetCenter.shared.reloadTimelines(ofKind: SharedState.widgetKind)
-    }
-}
 
 struct CalendarScreen: View {
     @Environment(\.scenePhase) private var phase
@@ -136,8 +54,7 @@ struct CalendarScreen: View {
 
             if case .date(let date, let syncWidget) = activePicker {
                 DateJumpSheet(initialDate: date, today: today, onClose: closePicker) { date in
-                    select(date)
-                    if syncWidget { session.updateWidgetSelection(date) }
+                    session.select(date, syncWidget: syncWidget)
                 }
                 .id(date)
                 .frame(maxWidth: .infinity)
@@ -179,7 +96,7 @@ struct CalendarScreen: View {
         }
         .onOpenURL(perform: session.open)
         .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in
-            session.refreshCalendar()
+            session.scheduleCalendarRefresh()
         }
         .task(id: phase) {
             guard phase == .active else { return }
@@ -200,18 +117,19 @@ struct CalendarScreen: View {
     }
     #endif
 
+    #if os(iOS)
     @ViewBuilder
     private func sheetContent(_ sheet: CalendarSession.Sheet) -> some View {
         switch sheet {
         case .date(let date, let syncWidget):
             DateJumpSheet(initialDate: date, today: today) { date in
-                select(date)
-                if syncWidget { session.updateWidgetSelection(date) }
+                session.select(date, syncWidget: syncWidget)
             }
         case .settings:
             SettingsSheet(session: session)
         }
     }
+    #endif
 
     private var agenda: some View {
         AgendaView(date: selected, palette: palette, calendar: systemCalendar,
@@ -229,7 +147,7 @@ struct CalendarScreen: View {
                 palette: palette, compact: compact
             )
             if date.isSupported {
-                Button { select(date) } label: { cell }
+                Button { session.select(date) } label: { cell }
                     .buttonStyle(.plain)
             } else {
                 cell
@@ -244,7 +162,7 @@ struct CalendarScreen: View {
             get: { selected.monthStart },
             set: { month in
                 if let month, month != selected.monthStart {
-                    select(selection(in: month))
+                    session.select(selection(in: month))
                 }
             }
         )
@@ -289,7 +207,7 @@ struct CalendarScreen: View {
                     LongPressGesture(minimumDuration: 0.55).exclusively(before: TapGesture())
                         .onEnded { gesture in
                             switch gesture {
-                            case .first: select(today)
+                            case .first: session.select(today)
                             case .second: openPicker()
                             }
                         }
@@ -301,7 +219,7 @@ struct CalendarScreen: View {
                 }
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { openPicker() }
-                .accessibilityAction(named: Text("回到今天")) { select(today) }
+                .accessibilityAction(named: Text("回到今天")) { session.select(today) }
             #endif
         } next: {
             monthButton(1)
@@ -309,7 +227,7 @@ struct CalendarScreen: View {
             #if os(macOS)
             Button {
                 closePicker()
-                select(today)
+                session.select(today)
             } label: {
                 if compact {
                     Text("今")
@@ -326,7 +244,7 @@ struct CalendarScreen: View {
             #else
             Button {
                 if selected == today { session.sheet = .settings }
-                else { select(today) }
+                else { session.select(today) }
             } label: {
                 Text(selected == today ? "木历" : "今")
                     .font(.system(size: 17, weight: .semibold))
@@ -356,7 +274,7 @@ struct CalendarScreen: View {
         .accessibilityLabel(offset < 0 ? "上个月" : "下个月")
         #else
         Button {
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.28)) { select(date) }
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.28)) { session.select(date) }
         } label: {
             MonthArrow(previous: offset < 0, palette: palette, compact: compact)
         }
@@ -367,7 +285,7 @@ struct CalendarScreen: View {
 
     private func moveMonth(_ offset: Int) {
         closePicker()
-        select(selected.addingMonths(offset))
+        session.select(selected.addingMonths(offset))
     }
 
     private func closePicker() {
@@ -388,9 +306,6 @@ struct CalendarScreen: View {
         }
     }
 
-    private func select(_ date: CalendarDay) {
-        session.select(date)
-    }
 }
 
 #if os(macOS)
@@ -416,71 +331,6 @@ private struct CalendarToolbarControl: ViewModifier {
             content.buttonStyle(.glass).controlSize(.small).focusEffectDisabled()
         } else {
             content.buttonStyle(.bordered).controlSize(.small).focusEffectDisabled()
-        }
-    }
-}
-
-// The calendar renders one month at a time. A horizontal trackpad gesture changes it
-// directly without creating a scroll view or binding its position back into selection.
-private struct MonthSwipe: NSViewRepresentable {
-    let onMove: (Int) -> Void
-
-    func makeNSView(context: Context) -> Attachment { Attachment() }
-    func updateNSView(_ view: Attachment, context: Context) { view.onMove = onMove }
-    static func dismantleNSView(_ view: Attachment, coordinator: ()) { view.stopObserving() }
-
-    final class Attachment: NSView {
-        var onMove: ((Int) -> Void)?
-        private var monitor: Any?
-        private var distance: CGFloat = 0
-        private var handled = false
-
-        override func hitTest(_ point: NSPoint) -> NSView? { nil }
-
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            stopObserving()
-            guard window != nil else { return }
-            monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
-                self?.handle(event) == true ? nil : event
-            }
-        }
-
-        func stopObserving() {
-            if let monitor { NSEvent.removeMonitor(monitor) }
-            monitor = nil
-            distance = 0
-            handled = false
-        }
-
-        private func handle(_ event: NSEvent) -> Bool {
-            guard let window, window.isVisible, event.window === window,
-                  !isHiddenOrHasHiddenAncestor,
-                  bounds.contains(convert(event.locationInWindow, from: nil)) else { return false }
-
-            if event.phase.contains(.began) || event.phase.contains(.mayBegin) {
-                distance = 0
-                handled = false
-            }
-            if event.phase.contains(.ended) || event.phase.contains(.cancelled) {
-                let consumed = handled
-                distance = 0
-                return consumed
-            }
-            guard abs(event.scrollingDeltaX) > abs(event.scrollingDeltaY) else { return false }
-            if !event.momentumPhase.isEmpty { return true }
-            if event.phase.isEmpty {
-                onMove?(event.scrollingDeltaX > 0 ? -1 : 1)
-                return true
-            }
-            if !handled {
-                distance += event.scrollingDeltaX
-                if abs(distance) >= 45 {
-                    handled = true
-                    onMove?(distance > 0 ? -1 : 1)
-                }
-            }
-            return true
         }
     }
 }
